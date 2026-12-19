@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="590.4pt" height="288pt" viewBox="0 0 590.4 288" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-19T20:52:09.968895</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 288 
+L 590.4 288 
+L 590.4 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 48.8 250.58 
+L 576.085065 250.58 
+L 576.085065 25.62 
+L 48.8 25.62 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72.767503 250.58 
+L 171.681007 250.58 
+L 171.681007 140.108571 
+L 72.767503 140.108571 
+z
+" clip-path="url(#p7255cfaea4)" style="fill: #c0392b"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 262.98578 250.58 
+L 361.899285 250.58 
+L 361.899285 120.022857 
+L 262.98578 120.022857 
+z
+" clip-path="url(#p7255cfaea4)" style="fill: #e67e22"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 453.204058 250.58 
+L 552.117562 250.58 
+L 552.117562 55.748571 
+L 453.204058 55.748571 
+z
+" clip-path="url(#p7255cfaea4)" style="fill: #2a9d8f"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m21f2ee524a" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m21f2ee524a" x="122.224255" y="250.58" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(80.836911 264.798516)">Sem camada CIM</text>
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(83.822732 275.436438)">(apenas nomes)</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m21f2ee524a" x="312.442532" y="250.58" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(284.871751 264.798516)">CIM apenas</text>
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(285.679993 275.436438)">nos solvers</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m21f2ee524a" x="502.66081" y="250.58" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(468.26413 264.798516)">CIM no agente</text>
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'" transform="translate(435.248661 275.436438)">e nos solvers (CONDUCTOR)</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 48.8 250.58 
+L 576.085065 250.58 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_5">
+      <defs>
+       <path id="mb147e910ba" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="250.58" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="254.189258" transform="rotate(-0 41.8 254.189258)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 48.8 210.408571 
+L 576.085065 210.408571 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="210.408571" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="214.017829" transform="rotate(-0 41.8 214.017829)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 48.8 170.237143 
+L 576.085065 170.237143 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="170.237143" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="173.846401" transform="rotate(-0 41.8 173.846401)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 48.8 130.065714 
+L 576.085065 130.065714 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="130.065714" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="133.674972" transform="rotate(-0 41.8 133.674972)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 48.8 89.894286 
+L 576.085065 89.894286 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="89.894286" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="93.503544" transform="rotate(-0 41.8 93.503544)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 48.8 49.722857 
+L 576.085065 49.722857 
+" clip-path="url(#p7255cfaea4)" style="fill: none; stroke: #b0b0b0; stroke-opacity: 0.25; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#mb147e910ba" x="48.8" y="49.722857" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: end" x="41.8" y="53.332115" transform="rotate(-0 41.8 53.332115)">100</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: middle" x="17.691172" y="138.1" transform="rotate(-90 17.691172 138.1)">Acurácia Factual nas 37 Tarefas (%)</text>
+    </g>
+   </g>
+   <g id="patch_6">
+    <path d="M 48.8 250.58 
+L 48.8 25.62 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 48.8 250.58 
+L 576.085065 250.58 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle" x="122.224255" y="135.689714" transform="rotate(-0 122.224255 135.689714)">55%</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle" x="312.442532" y="115.604" transform="rotate(-0 312.442532 115.604)">65%</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle" x="502.66081" y="51.329714" transform="rotate(-0 502.66081 51.329714)">97%</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11.4px; font-family: 'DejaVu Sans'; text-anchor: middle" x="312.442532" y="19.62" transform="rotate(-0 312.442532 19.62)">Impacto da Camada Semântica CIM/CGMES em Assistentes LLM de Rede (arXiv:2611.20026v1, nov/2026)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7255cfaea4">
+   <rect x="48.8" y="25.62" width="527.285065" height="224.96"/>
+  </clipPath>
+ </defs>
+</svg>
