@@ -1,4 +1,4 @@
-title: "SEP-GPT: Agentes Inteligentes no Setor Elétrico"
+title: "SEP-GPT"
 description: "Engenharia de sistemas orientada a multi-agentes e orquestração em todo o ciclo de vida do SEP: planejamento, projeto, expansão, operação em tempo real, alarmes e resiliência."
 remote_theme: just-the-docs/just-the-docs
 color_scheme: light
@@ -7,7 +7,7 @@ heading_anchors: true
 
 aux_links:
   "Repositório no GitHub":
-    - "https://github.com/usuario/sep-gpt"
+    - "https://github.com/valerio-unifei/SEP-GPT"
 
 # Suporte a Mermaid (diagramas em blocos nativos)
 mermaid:
