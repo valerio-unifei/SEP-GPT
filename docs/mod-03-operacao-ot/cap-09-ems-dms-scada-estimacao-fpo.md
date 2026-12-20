@@ -89,11 +89,11 @@ $$J(\hat{V}) = 0{,}0123 + 2{,}5957 + 11{,}8642 = 14{,}47 > 5{,}99$$
 
 ### Exemplo 9.2 (Aplicação Realista / Projeto) — Despacho Econômico por Custos Incrementais Iguais ($\lambda$)
 
-**Enunciado:** Duas unidades geradoras suprirão uma carga total $P_D = 500\text{ MW}$ (desprezando perdas). Suas funções de custo ($\text{R\$/h}$) são:
+**Enunciado:** Duas unidades geradoras suprirão uma carga total $P_D = 500\text{ MW}$ (desprezando perdas). Suas funções de custo (R$/h) são:
 - $C_1(P_1) = 4\,000 + 180\,P_1 + 0{,}40\,P_1^2$ ($50 \le P_1 \le 350\text{ MW}$)
 - $C_2(P_2) = 3\,000 + 210\,P_2 + 0{,}30\,P_2^2$ ($50 \le P_2 \le 350\text{ MW}$)
 
-Determine o despacho ótimo ($P_1, P_2$), o custo incremental $\lambda$ ($\text{R\$/MWh}$) e o custo total horário.
+Determine o despacho ótimo ($P_1, P_2$), o custo incremental $\lambda$ (R$/MWh) e o custo total horário.
 
 **Resolução passo a passo:**
 
@@ -109,7 +109,7 @@ $$\frac{\lambda - 180}{0{,}80} + \frac{\lambda - 210}{0{,}60} = 500$$
 
 Multiplicando por $2{,}4$:
 
-$$3(\lambda - 180) + 4(\lambda - 210) = 1\,200 \implies 7\lambda - 1\,380 = 1\,200 \implies \lambda = \frac{2\,580}{7} = 368{,}57\text{ R\$/MWh}$$
+$$3(\lambda - 180) + 4(\lambda - 210) = 1\,200 \implies 7\lambda - 1\,380 = 1\,200 \implies \lambda = \frac{2\,580}{7} = 368{,}57\;\text{BRL/MWh}$$
 
 3. **Potências despachadas (verificando limites $[50, 350]$):**
 
@@ -118,9 +118,9 @@ $$P_1 = \frac{368{,}57 - 180}{0{,}80} = 235{,}71\text{ MW}, \qquad P_2 = \frac{3
 *(Soma: $235{,}71 + 264{,}29 = 500{,}00\text{ MW}$, ambas dentro dos limites.)*
 
 4. **Custo total horário:**
-   - $C_1 = 4\,000 + 180(235{,}71) + 0{,}40(235{,}71)^2 = 4\,000 + 42\,428{,}6 + 22\,224{,}5 = 68\,653\text{ R\$/h}$.
-   - $C_2 = 3\,000 + 210(264{,}29) + 0{,}30(264{,}29)^2 = 3\,000 + 55\,500{,}0 + 20\,954{,}1 = 79\,454\text{ R\$/h}$.
-   - Total: $C_{\text{tot}} = 148\,107\text{ R\$/h}$.
+   - $C_1 = 4\,000 + 180(235{,}71) + 0{,}40(235{,}71)^2 = 4\,000 + 42\,428{,}6 + 22\,224{,}5 = 68\,653\;\text{BRL/h}$.
+   - $C_2 = 3\,000 + 210(264{,}29) + 0{,}30(264{,}29)^2 = 3\,000 + 55\,500{,}0 + 20\,954{,}1 = 79\,454\;\text{BRL/h}$.
+   - Total: $C_{\text{tot}} = 148\,107\;\text{BRL/h}$.
 
 **Interpretação:** se as duas unidades fossem divididas igualmente ($250\text{ MW}$ cada), o custo subiria sem necessidade; o agente FPO encontra a divisão exata respeitando limites de rampa e rede em *shadow mode*.
 

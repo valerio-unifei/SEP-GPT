@@ -27,10 +27,10 @@ Este capítulo modela a governança regulatória brasileira e seus impactos dire
 
 Para consumidores do Grupo A (média/alta tensão), as tarifas horossazonais binômias refletem o custo marginal de potência (demanda em $\text{kW}$) e energia ($\text{kWh}$):
 
-- **Tarifa Verde:** demanda contratada única ($\text{R\$/kW}$) para ponta e fora de ponta; energia diferenciada entre ponta ($T_{E,p}$) e fora de ponta ($T_{E,fp}$).
+- **Tarifa Verde:** demanda contratada única (R$/kW) para ponta e fora de ponta; energia diferenciada entre ponta ($T_{E,p}$) e fora de ponta ($T_{E,fp}$).
 - **Tarifa Azul:** demandas contratadas e tarifas distintas tanto para ponta quanto para fora de ponta.
-- **Tarifa Branca (Grupo B):** tarifa monômia ($\text{R\$/kWh}$) com três patamares horários (ponta, intermediário e fora de ponta), incentivando deslocamento de carga.
-- **Bandeiras Tarifárias:** acréscimo mensal ($\text{R\$/kWh}$) que sinaliza o custo real de geração (verde = R\$ 0,00; amarela, vermelha patamar 1 e 2 conforme vigência regulatória).
+- **Tarifa Branca (Grupo B):** tarifa monômia (R$/kWh) com três patamares horários (ponta, intermediário e fora de ponta), incentivando deslocamento de carga.
+- **Bandeiras Tarifárias:** acréscimo mensal (R$/kWh) que sinaliza o custo real de geração (verde = R$ 0,00; amarela, vermelha patamar 1 e 2 conforme vigência regulatória).
 
 ### 2.2 Acesso à Rede (CUST/CUSD) e Auditoria de *Curtailment*
 
@@ -69,8 +69,8 @@ flowchart LR
 ### Exemplo 2.1 (Aplicação Fundamental) — Enquadramento Tarifário: Verde vs. Azul
 
 **Enunciado:** Uma indústria conectada em $13{,}8\text{ kV}$ apresenta demanda medida estável de $D_p = 400\text{ kW}$ na ponta e $D_{fp} = 450\text{ kW}$ fora de ponta, com consumo mensal de $E_p = 22\,000\text{ kWh}$ na ponta e $E_{fp} = 180\,000\text{ kWh}$ fora de ponta. Considere as seguintes tarifas ilustrativas (sem impostos):
-- **Verde:** $T_{D} = 28{,}00\text{ R\$/kW}$; $T_{E,p} = 1{,}45\text{ R\$/kWh}$; $T_{E,fp} = 0{,}36\text{ R\$/kWh}$.
-- **Azul:** $T_{D,p} = 62{,}00\text{ R\$/kW}$; $T_{D,fp} = 26{,}00\text{ R\$/kW}$; $T_{E,p} = 0{,}58\text{ R\$/kWh}$; $T_{E,fp} = 0{,}36\text{ R\$/kWh}$.
+- **Verde:** *T*<sub>D</sub> = 28,00 R$/kW; *T*<sub>E,p</sub> = 1,45 R$/kWh; *T*<sub>E,fp</sub> = 0,36 R$/kWh.
+- **Azul:** *T*<sub>D,p</sub> = 62,00 R$/kW; *T*<sub>D,fp</sub> = 26,00 R$/kW; *T*<sub>E,p</sub> = 0,58 R$/kWh; *T*<sub>E,fp</sub> = 0,36 R$/kWh.
 
 Determine qual modalidade é mais econômica e a economia mensal.
 
@@ -80,17 +80,17 @@ Determine qual modalidade é mais econômica e a economia mensal.
 
 $$C_{\text{Verde}} = 450 \times 28{,}00 + 22\,000 \times 1{,}45 + 180\,000 \times 0{,}36$$
 
-$$C_{\text{Verde}} = 12\,600 + 31\,900 + 64\,800 = \text{R\$ } 109\,300/\text{mês}$$
+$$C_{\text{Verde}} = 12\,600 + 31\,900 + 64\,800 = 109\,300\;\text{BRL/mês}$$
 
 2. **Custo mensal na Tarifa Azul:**
 
 $$C_{\text{Azul}} = (400 \times 62{,}00 + 450 \times 26{,}00) + (22\,000 \times 0{,}58 + 180\,000 \times 0{,}36)$$
 
-$$C_{\text{Azul}} = (24\,800 + 11\,700) + (12\,760 + 64\,800) = 36\,500 + 77\,560 = \text{R\$ } 114\,060/\text{mês}$$
+$$C_{\text{Azul}} = (24\,800 + 11\,700) + (12\,760 + 64\,800) = 36\,500 + 77\,560 = 114\,060\;\text{BRL/mês}$$
 
 3. **Comparação:**
 
-$$\Delta C = 114\,060 - 109\,300 = \text{R\$ } 4\,760/\text{mês}\; (4{,}17\% \text{ menor na Verde})$$
+$$\Delta C = 114\,060 - 109\,300 = 4\,760\;\text{BRL/mês}\;(4{,}17\%\text{ menor na Verde})$$
 
 **Interpretação:** com consumo de ponta relativamente baixo ($E_p / D_p = 55\text{ h/mês}$), a modalidade **Verde** vence porque evita pagar uma demanda fixa elevada na ponta. Se o fator de utilização na ponta ultrapassasse o ponto de equilíbrio ($E_p^*$), a Tarifa Azul se tornaria vantajosa.
 
@@ -98,7 +98,7 @@ $$\Delta C = 114\,060 - 109\,300 = \text{R\$ } 4\,760/\text{mês}\; (4{,}17\% \t
 
 ### Exemplo 2.2 (Aplicação Realista / Projeto) — Auditoria de *Curtailment* e Perda Financeira em Usina FV
 
-**Enunciado:** Uma usina solar fotovoltaica de $50\text{ MW}$ AC sofre limitação de geração (*constrained-off*) por ordem do operador devido a restrição de escoamento em linha de $230\text{ kV}$ durante $4\text{ h}$ consecutivas no meio do dia. Os piranômetros calibrados e o modelo de referência indicam potência disponível média de $P_{\text{disp}} = 44{,}0\text{ MW}$, enquanto a geração verificada na medição de faturamento foi $P_{\text{verif}} = 26{,}5\text{ MW}$. Se o contrato no ACL remunera a energia a $P_c = 215\text{ R\$/MWh}$ e apenas eventos de indisponibilidade externa acima de uma franquia de $30\text{ MWh}$ no evento são ressarcíveis (valor ilustrativo), calcule: (a) a energia total cortada ($E_{\text{curt}}$), (b) a energia elegível a ressarcimento e (c) o impacto financeiro bruto.
+**Enunciado:** Uma usina solar fotovoltaica de $50\text{ MW}$ AC sofre limitação de geração (*constrained-off*) por ordem do operador devido a restrição de escoamento em linha de $230\text{ kV}$ durante $4\text{ h}$ consecutivas no meio do dia. Os piranômetros calibrados e o modelo de referência indicam potência disponível média de $P_{\text{disp}} = 44{,}0\text{ MW}$, enquanto a geração verificada na medição de faturamento foi $P_{\text{verif}} = 26{,}5\text{ MW}$. Se o contrato no ACL remunera a energia a *P*<sub>c</sub> = 215 R$/MWh e apenas eventos de indisponibilidade externa acima de uma franquia de $30\text{ MWh}$ no evento são ressarcíveis (valor ilustrativo), calcule: (a) a energia total cortada ($E_{\text{curt}}$), (b) a energia elegível a ressarcimento e (c) o impacto financeiro bruto.
 
 **Resolução passo a passo:**
 
@@ -111,11 +111,11 @@ $$E_{\text{curt}} = (44{,}0 - 26{,}5)\text{ MW} \times 4{,}0\text{ h} = 17{,}5 \
 $$E_{\text{elig}} = 70{,}0 - 30{,}0 = 40{,}0\text{ MWh}$$
 
 3. **Impacto financeiro bruto total vs. ressarcível:**
-   - Perda bruta total: $70{,}0 \times 215 = \text{R\$ } 15\,050{,}00$.
-   - Parcela ressarcível: $40{,}0 \times 215 = \text{R\$ } 8\,600{,}00$.
-   - Perda residual não coberta: $30{,}0 \times 215 = \text{R\$ } 6\,450{,}00$.
+   - Perda bruta total: 70,0 × 215 = R$ 15.050,00.
+   - Parcela ressarcível: 40,0 × 215 = R$ 8.600,00.
+   - Perda residual não coberta: 30,0 × 215 = R$ 6.450,00.
 
-**Interpretação:** em apenas $4\text{ h}$ de corte, o evento gera $70\text{ MWh}$ frustrados ($\text{R\$ } 15{,}05\text{ mil}$). Um agente auditor automatizado economiza horas de análise manual ao cruzar o código da ocorrência ONS/SCADA com as medições meteorológicas certificadas e montar o dossiê comprobatório.
+**Interpretação:** em apenas $4\text{ h}$ de corte, o evento gera $70\text{ MWh}$ frustrados (R$ 15,05 mil). Um agente auditor automatizado economiza horas de análise manual ao cruzar o código da ocorrência ONS/SCADA com as medições meteorológicas certificadas e montar o dossiê comprobatório.
 
 ---
 

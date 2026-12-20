@@ -27,11 +27,11 @@ Este capítulo detalha a camada de comunicação e segurança das subestações 
 
 | Protocolo | Camada / Uso Típico | Requisito de Latência |
 | :--- | :--- | :--- |
-| **IEC 61850 GOOSE** | Disparo, intertravamento entre IEDs (Camada 2 Multicast) | $\le 3\text{ ms}$ (Tipo 1A — *trip*) |
-| **IEC 61850 SV** | Fluxo contínuo de amostras de TC/TP digitais (*Merging Unit*) | $80\text{ amostras/ciclo}$ ($4\,800\text{ Hz}$ em $60\text{ Hz}$) |
-| **IEC 61850 MMS** | Supervisão, leitura de estados e relatórios (TCP/IP) | $100\text{ ms}$–$1\text{ s}$ |
-| **DNP3 / IEC 104** | Telecontrole entre subestação e SCADA central | $1$–$4\text{ s}$ |
-| **IEEE C37.118** | Sincrofasores de PMUs para WAMS/monitoramento angular | $30$–$60\text{ quadros/s}$ |
+| **IEC 61850 GOOSE** | Disparo, intertravamento entre IEDs (Camada 2 Multicast) | ≤ 3 ms (Tipo 1A — *trip*) |
+| **IEC 61850 SV** | Fluxo contínuo de amostras de TC/TP digitais (*Merging Unit*) | 80 amostras/ciclo (4.800 Hz em 60 Hz) |
+| **IEC 61850 MMS** | Supervisão, leitura de estados e relatórios (TCP/IP) | 100 ms–1 s |
+| **DNP3 / IEC 104** | Telecontrole entre subestação e SCADA central | 1–4 s |
+| **IEEE C37.118** | Sincrofasores de PMUs para WAMS/monitoramento angular | 30–60 quadros/s |
 
 ### 2.2 Sincronismo Temporal PTP e Cibersegurança IEC 62351
 

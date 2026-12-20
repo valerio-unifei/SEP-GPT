@@ -81,14 +81,14 @@ $$E_{\text{PNT}} = 180\,000 - 51\,321{,}6 = 128\,678{,}4\text{ kWh}\; (10{,}72\%
 
 ### Exemplo 15.2 (Aplicação Realista / Projeto) — Retorno Financeiro de Inspeções vs. Falsos Positivos
 
-**Enunciado:** Um Agente de Perdas recomenda $N = 100$ inspeções de campo em um bairro crítico, cada uma com custo unitário $C_{\text{insp}} = \text{R\$ } 350$. Em histórico calibrado, o modelo tem precisão $P = 0{,}45$ ($45\%$ de acertos reais, $TP = 45$; $FP = 55$). Cada irregularidade confirmada recupera em média $E_{\text{rec}} = 4\,200\text{ kWh}$ ao longo do ciclo de cobrança, valorados à tarifa média líquida de $0{,}55\text{ R\$/kWh}$. Calcule o custo total das inspeções, a receita recuperada e o **saldo líquido** (lucro operacional). Determine também a precisão mínima de equilíbrio (*break-even*).
+**Enunciado:** Um Agente de Perdas recomenda $N = 100$ inspeções de campo em um bairro crítico, cada uma com custo unitário *C*<sub>insp</sub> = R$ 350. Em histórico calibrado, o modelo tem precisão $P = 0{,}45$ ($45\%$ de acertos reais, $TP = 45$; $FP = 55$). Cada irregularidade confirmada recupera em média $E_{\text{rec}} = 4\,200\text{ kWh}$ ao longo do ciclo de cobrança, valorados à tarifa média líquida de 0,55 R$/kWh. Calcule o custo total das inspeções, a receita recuperada e o **saldo líquido** (lucro operacional). Determine também a precisão mínima de equilíbrio (*break-even*).
 
 **Resolução passo a passo:**
 
-1. **Custo total das inspeções:** $C_{\text{tot}} = 100 \times 350 = \text{R\$ } 35\,000$.
-2. **Receita recuperada por irregularidade ($TP$):** $4\,200 \times 0{,}55 = \text{R\$ } 2\,310$.
-3. **Receita total recuperada ($45$ acertos):** $R_{\text{tot}} = 45 \times 2\,310 = \text{R\$ } 103\,950$.
-4. **Saldo líquido:** $103\,950 - 35\,000 = +\text{R\$ } 68\,950$.
+1. **Custo total das inspeções:** *C*<sub>tot</sub> = 100 × 350 = R$ 35.000.
+2. **Receita recuperada por irregularidade ($TP$):** 4.200 × 0,55 = R$ 2.310.
+3. **Receita total recuperada ($45$ acertos):** *R*<sub>tot</sub> = 45 × 2.310 = R$ 103.950.
+4. **Saldo líquido:** 103.950 − 35.000 = +R$ 68.950.
 5. **Precisão mínima de equilíbrio ($P_{\min}$):**
 
 $$P_{\min} = \frac{C_{\text{insp}}}{R_{\text{por TP}}} = \frac{350}{2\,310} = 0{,}1515 \approx 15{,}2\%$$
