@@ -15,217 +15,196 @@ has_children: false
 
 ---
 
-## 1. Escopo Conceitual e Objetivos de Aprendizagem
+## 1. Antes de tudo: respira fundo e vem comigo
 
-Este capítulo estabelece a base matemática, de engenharia de software e de infraestrutura OT/IT necessária para construir agentes inteligentes confiáveis no Sistema Elétrico de Potência (SEP). Ao concluir o capítulo, o leitor será capaz de:
+Se você abriu este capítulo esperando uma chuva de letras gregas, matrizes gigantes e fórmulas capazes de assustar até um disjuntor de alta tensão, pode soltar os ombros: **hoje não vai ter nada disso**.
 
-- Distinguir o papel de uma **LLM** (interpretação semântica, planejamento simbólico, invocação de ferramentas e síntese textual) do papel de um ***solver* determinístico** (`pandapower`, `OpenDSS`, `PyPSA`, otimizadores lineares/não lineares).
-- Formular matematicamente a arquitetura **Transformer GPT** (tokenização, *embeddings*, atenção multi-cabeça escalada, camadas residuais, FFN/MoE e decodificação).
-- Especificar **contratos de *skills*** tipados com `pydantic` e orquestração em grafos de estado (`LangGraph`, `CrewAI`) com rastreabilidade (`langfuse`).
-- Dimensionar **infraestrutura local de inferência** (quantização GGUF/AWQ/FP8, VRAM, *KV cache*), escolhendo entre servidores compatíveis com `/v1` (`Ollama` vs. `vLLM`) em conformidade com a segregação **DMZ/Purdue**.
+A nossa missão aqui é bem simples. Antes de sair ligando agentes inteligentes em subestações, leilões de energia e alarmes de centro de controle, a gente precisa entender — com calma, café na mão e zero mistério — o que diabos é uma **LLM**, como ela "lê" e "pensa" por dentro, por que ela **não** deve fazer conta de cabeça no setor elétrico e que computador a gente precisa para rodar tudo isso sem passar vergonha (e sem estourar a memória da placa de vídeo).
+
+Ao terminar esta leitura, você vai conseguir explicar em uma conversa de corredor:
+
+- O que é uma LLM (e por que ela é muito mais parecida com um estagiário extremamente bem-informado do que com uma calculadora científica).
+- Como funciona, em passos bem tranquilos, a arquitetura chamada **Transformer GPT**.
+- Por que a gente combina a inteligência "de texto" da IA com programas tradicionais de computador que **não chutam número**.
+- Quanto de memória de placa de vídeo (VRAM) um modelo local ocupa — usando apenas multiplicação e soma de padaria — e por que o computador da IA nunca pode ter acesso direto ao botão de desligar a cidade.
 
 ---
 
-## 2. Fundamentação Teórica e Modelagem Detalhada
+## 2. O que é uma LLM (e por que ela não é uma calculadora)
 
-### 2.1 O que é uma LLM e seus Limites Físicos no SEP
+**LLM** vem do inglês *Large Language Model*, que em português vira **Modelo Grande de Linguagem**. Traduzindo ainda mais: é um programa de computador que leu uma quantidade absurda de textos — livros, artigos, códigos, manuais — e ficou absurdamente bom em **adivinhar qual é a próxima palavra** que faz mais sentido em uma frase.
 
-Um *Large Language Model* (LLM) autorregressivo modela a distribuição de probabilidade condicional de uma sequência de tokens $\mathbf{t} = (t_1, t_2, \dots, t_L)$ pertencentes a um vocabulário finito $\mathcal{V}$:
+Se eu disser *"Quem não tem cão, caça com..."*, seu cérebro já completou *"gato"* antes mesmo de terminar a frase. Uma LLM faz exatamente isso, só que para qualquer assunto: de receita de bolo a norma de subestação.
 
-$$P(\mathbf{t}) = \prod_{i=1}^{L} P(t_i \mid t_{<i};\, \boldsymbol{\theta})$$
+Para chegar nesse nível, ela passa por três etapas, quase como a formação de um profissional:
 
-Seu ciclo de construção compreende três estágios principais:
+1. **Pré-treinamento (a leitura compulsiva):** imagina trancar alguém em uma biblioteca gigante por anos, sem Netflix, só lendo texto e tentando adivinhar a próxima palavra escondida no final de cada frase. Errou? A gente ajusta um pouquinho os "parafusos internos" (os famosos **parâmetros**). Acertou? Ótimo, segue para a próxima página. Depois de bilhões de tentativas, o programa pega o jeito de como as ideias se conectam.
+2. **Ajuste fino com exemplos (a aula prática):** um recém-formado que leu a biblioteca inteira sabe muita coisa, mas às vezes fala demais ou responde fora do formato que você pediu. Nessa etapa, mostramos pares prontos de "pergunta → resposta bem organizada", como *"Quando o engenheiro pedir um resumo em tabela, responda em tabela"*.
+3. **Alinhamento (a etiqueta profissional):** por fim, ensinamos bom senso: ser educado, não inventar coisa quando não tem certeza e recusar pedidos perigosos. Se você perguntar *"Devo fechar esse disjuntor às cegas?"*, um modelo alinhado não diz *"Vai lá, confia no seu coração!"*.
 
-1. **Pré-treinamento (*Pre-training*):** minimização da entropia cruzada (perda de próxima palavra) sobre corpora massivos de texto e código.
-2. **Ajuste fino supervisionado (SFT — *Supervised Fine-Tuning*):** adaptação para seguir instruções, formatos JSON/YAML estritos e chamadas de ferramentas (*tool calling*) no domínio elétrico.
-3. **Alinhamento (RLHF / DPO):** ajuste da política para priorizar respostas seguras, fundamentadas e abstinência diante de falta de evidências.
+### Os três grandes limites da LLM no setor elétrico
 
-**Limites físicos inegociáveis no SEP:**
+Aqui entra o puxão de orelha amigo que evita desastre:
 
-- **Ausência de aritmética exata garantida:** redes neurais preveem tokens estatisticamente; resolver $\mathbf{Y}_{bus}\mathbf{V} = \mathbf{I}$ ou integrar equações diferenciais-algébricas (DAE) diretamente na atenção introduz alucinações numéricas.
-- **Janela de contexto finita ($L_{\max}$):** relatórios de oscilografia, topologias completas de subestações e milhares de linhas SCADA excedem $L_{\max}$ ou degradam a precisão de recuperação (*lost in the middle*), exigindo RAG/Graph-RAG e resumos determinísticos.
-- **Não determinismo residual:** mesmo com temperatura $\tau = 0$, diferenças de ponto flutuante em GPUs e *batching* dinâmico podem alterar ligeiramente a escolha de tokens; por isso, **toda decisão física crítica deve sair de uma *skill* determinística e passar por validação tipada e portão HITL**.
+- **Ela não é uma calculadora confiável:** como a LLM trabalha por probabilidade (qual palavra *parece* combinar melhor), ela pode escrever *"2 + 2 = 4"* com toda segurança do mundo e, logo depois, errar uma conta de queda de tensão porque um número *pareceu* bonito na frase. No setor elétrico, "parecer certo" não paga a conta nem evita apagão.
+- **Memória de curto prazo limitada (janela de contexto):** pensa na mesa de trabalho da IA. A **janela de contexto** é o tamanho dessa mesa. Se você jogar cinco mil relatórios de alarme em cima dela de uma vez, os papéis do meio acabam escorregando para debaixo da pasta e ela esquece detalhes importantes. É como tentar lembrar o que estava na página 47 de uma apostila enquanto lê a página 300.
+- **Um pouquinho de imprevisibilidade:** mesmo pedindo para ela ser bem "certinha" e repetitiva, pequenas diferenças de cálculo no computador podem fazê-la trocar uma palavra aqui ou ali. Moral da história: **texto bonito, deixa com a LLM; conta elétrica séria, deixa com o programa matemático.**
 
-### 2.2 Arquitetura Transformer GPT
+---
 
-Um Transformer *decoder-only* empilha $N_l$ blocos idênticos. Dada uma sequência de IDs de tokens $(t_1, \dots, t_L)$:
+## 3. Como funciona um Transformer GPT (sem trauma)
 
-1. **Tokenização e *Embeddings*:** cada token é mapeado em um vetor de dimensão $d_{\text{model}}$ via matriz $\mathbf{E} \in \mathbb{R}^{|\mathcal{V}| \times d_{\text{model}}}$, somado ou rotacionado por codificação posicional (ex.: *Rotary Positional Embedding* — RoPE).
-2. **Atenção Multi-Cabeça Escalada Causal (*Masked Multi-Head Attention*):** para cada cabeça $h \in \{1,\dots,H\}$ com dimensão $d_k = d_{\text{model}}/H$, projetam-se consulta ($\mathbf{Q}$), chave ($\mathbf{K}$) e valor ($\mathbf{V}$):
+Quando você ouve alguém falar *"arquitetura Transformer GPT"* em uma reunião, parece nome de robô gigante que luta contra alienígenas. Na prática, é só uma linha de montagem muito bem organizada que recebe uma frase, entende as relações entre as palavras e devolve a próxima palavra.
 
-$$\text{Attn}(\mathbf{Q}_h, \mathbf{K}_h, \mathbf{V}_h) = \text{softmax}\!\left(\frac{\mathbf{Q}_h \mathbf{K}_h^\top}{\sqrt{d_k}} + \mathbf{M}_{\text{causal}}\right)\mathbf{V}_h$$
+Vamos caminhar por cada estação dessa linha de montagem, uma por uma:
 
-onde $\mathbf{M}_{\text{causal}}$ atribui $-\infty$ às posições futuras ($j > i$), garantindo causalidade autorregressiva. A divisão por $\sqrt{d_k}$ evita saturação do `softmax` quando $d_k$ cresce.
+1. **Tokenização (quebrar em pedacinhos):** computadores não leem palavras como a gente. Primeiro, eles cortam o texto em pedacinhos chamados **tokens** — que podem ser palavras inteiras, sílabas ou sinais de pontuação. A palavra *"transformador"*, por exemplo, pode ser quebrada em *"trans"*, *"forma"* e *"dor"*. Cada pedacinho ganha um número de crachá, como se fosse uma senha de fila de banco.
+2. **Embeddings (colocar no mapa de significados):** só o número da senha não ajuda muito. Então o modelo transforma cada pedacinho em uma lista de números que funciona como um **endereço em um mapa**. Nesse mapa, coisas parecidas ficam morando no mesmo bairro: *"tensão"*, *"corrente"* e *"subestação"* moram na mesma rua; *"pipoca"* e *"cachorro"* moram lá do outro lado da cidade.
+3. **Atenção multi-cabeça (quem conversa com quem):** essa é a grande sacada do Transformer. Imagina a frase: *"O disjuntor da linha abriu porque ele detectou um curto"*. Você sabe na hora que *"ele"* se refere ao *"disjuntor"* (ou ao relé ligado a ele), e não à *"linha"*. O mecanismo de **atenção** faz todas as palavras "olharem" para as palavras anteriores para descobrir quem tem a ver com quem. E por que **multi-cabeça**? Porque em vez de um único detetive lendo a frase, há vários detetives ao mesmo tempo: um olha gramática, outro olha quem causou o quê, outro olha números e datas. Só tem uma regra de ouro: no GPT, cada palavra só pode olhar para trás — ela não pode espiar as palavras futuras (afinal, seria trapaça no jogo de adivinhar a próxima palavra!).
+4. **Camadas residuais e normalização (o rascunho que não se perde):** conforme o texto passa por vários andares de processamento, o modelo sempre soma o que ele acabou de aprender com o que já sabia no andar anterior, como alguém que vai fazendo anotações na margem do texto original em vez de apagar tudo e reescrever do zero. E a normalização garante que os números internos não fiquem nem gigantescos nem minúsculos demais.
+5. **FFN densa vs. MoE (fábrica inteira vs. time de especialistas):** depois que as palavras conversaram entre si, o texto passa por uma etapa de "digestão individual". No modelo clássico (**FFN densa**), toda a equipe da empresa é chamada para responder até a pergunta mais simples — mesmo que seja só para confirmar o horário do almoço. Já no modelo **MoE** (*Mixture of Experts*, ou mistura de especialistas), existe um recepcionista esperto na porta que olha a pergunta e chama só dois ou três especialistas daquela área. Isso deixa o trabalho mais rápido, mesmo que o prédio inteiro precise continuar lá ocupando espaço.
+6. **Decodificação (escolher a próxima palavra):** no final, o modelo entrega uma lista de apostas: *"a chance de a próxima palavra ser 'abriu' é 70%, 'fechou' é 20%, 'banana' é 0,0001%"*. Um botão chamado **temperatura** controla o quanto o modelo gosta de improvisar. Para escrever poema, temperatura alta ajuda a criar ideias malucas. Para preencher uma ficha técnica do setor elétrico, a gente zera ou quase zera a temperatura — ninguém quer criatividade artística na hora de informar se o transformador está em sobrecarga.
 
-3. **Camadas Residuais e Normalização:** cada subcamada aplica *Pre-RMSNorm* e conexão residual ($\mathbf{x}' = \mathbf{x} + \text{Sublayer}(\text{RMSNorm}(\mathbf{x}))$), estabilizando o gradiente em redes profundas.
-4. **FFN Densa vs. *Mixture of Experts* (MoE):** na FFN tradicional, cada token ativa 100% dos parâmetros. Em arquiteturas MoE, um roteador ativa apenas os *top-$k$* especialistas dentre $N_e$, reduzindo FLOPs por token mantendo alta capacidade paramétrica (com o custo de manter todos os especialistas em VRAM).
-5. **Decodificação:** os *logits* finais $\mathbf{z} \in \mathbb{R}^{|\mathcal{V}|}$ passam por `softmax` com temperatura $\tau$:
+---
 
-$$p_v = \frac{\exp(z_v / \tau)}{\sum_{u \in \mathcal{V}} \exp(z_u / \tau)}$$
+## 4. A dupla imbatível: IA para conversar, Python para calcular
 
-Para chamada de *skills* no SEP (JSON estrito), adota-se $\tau \in [0, 0{,}1]$ combinada a decodificação restrita por gramática (*structured outputs*).
+Uma regra que vai aparecer no livro inteiro é esta: **não peça para a LLM fazer conta de engenharia**. Em vez disso, dê ferramentas confiáveis para ela usar.
 
-### 2.3 Pilha Python Determinística e Orquestração Multi-Agente
+Pense em um chefe de cozinha muito bom em montar cardápio e coordenar pedidos, mas péssimo em usar balança de olho. A solução não é demitir o chefe — é colocar uma balança digital e um cronômetro na bancada dele.
 
-| Camada | Bibliotecas de Referência | Função no SEP-GPT |
+No nosso projeto **SEP-GPT**, a bancada tem ferramentas em **Python** divididas em quatro funções muito claras:
+
+| Papel na Bancada | Exemplos de Ferramentas | Explicação Simples |
 | :--- | :--- | :--- |
-| Computação Numérica | `numpy`, `scipy` | Álgebra linear esparsa, FFT, EDOs e otimização |
-| *Solvers* de Rede | `pandapower`, `OpenDSS`, `PyPSA` | Fluxo de potência, curto-circuito, séries temporais e expansão |
-| Contratos de *Skills* | `pydantic` | Validação de esquemas de entrada/saída, limites físicos e unidades |
-| Orquestração | `LangGraph`, `CrewAI` | Grafos de estado cíclicos, *handoffs*, persistência e portões HITL |
-| Observabilidade | `langfuse` | Rastreamento de *traces*, latência, custo de tokens e auditoria |
+| **Fazer as contas certas** | `numpy`, `scipy`, `pandapower`, `OpenDSS`, `PyPSA` | São as "calculadoras científicas" do setor elétrico. Elas calculam fluxo de potência, curto-circuito e otimização com precisão de verdade. |
+| **Conferir se o pedido faz sentido** | `pydantic` | É o porteiro chato (no bom sentido!). Ele barra pedido absurdo antes de chegar na calculadora, tipo pedir uma tensão negativa ou dividir por zero. |
+| **Coordenar os assistentes** | `LangGraph`, `CrewAI` | É o quadro de tarefas da equipe: diz quem faz o quê primeiro, para quem passar a bola depois e onde parar para pedir aprovação de um humano. |
+| **Guardar o histórico para auditoria** | `langfuse` | É a caixa-preta do avião. Registra o que foi perguntado, quanto tempo demorou e qual ferramenta foi chamada, para ninguém dizer depois *"mas eu nunca falei isso!"*. |
 
-Um contrato mínimo de *skill* em `pydantic` bloqueia entradas fisicamente impossíveis antes mesmo de invocar o *solver*:
+Um exemplo bem curtinho de "porteiro" usando `pydantic`:
 
 ```python
 from pydantic import BaseModel, Field, Literal
 
-class PowerFlowInput(BaseModel):
-    case_id: str = Field(..., description="Identificador da topologia no repositório OT")
-    method: Literal["nr", "fdlf"] = "nr"
-    max_iter: int = Field(default=30, ge=5, le=200)
-    tol_pu: float = Field(default=1e-6, gt=0.0, le=1e-2)
-    base_mva: float = Field(default=100.0, gt=0.0)
+class PedidoFluxo(BaseModel):
+    nome_da_rede: str = Field(..., description="Qual rede elétrica vamos simular")
+    metodo: Literal["nr", "fdlf"] = "nr"
+    max_tentativas: int = Field(default=30, ge=5, le=200)
 ```
 
-### 2.4 Infraestrutura Local, Quantização, VRAM e Segregação DMZ/Purdue
-
-No setor elétrico, dados topológicos, registros SCADA e relatórios de perturbação não podem ser enviados livremente para nuvens públicas. A inferência local exige dimensionar a memória de vídeo (**VRAM**), composta por:
-
-$$\text{VRAM}_{\text{total}} \approx \text{VRAM}_{\text{pesos}} + \text{VRAM}_{\text{KV}} + \text{VRAM}_{\text{overhead}}$$
-
-onde, para um modelo com $N_p$ bilhões de parâmetros e $b$ bytes por parâmetro ($\approx 2$ para FP16, $\approx 1$ para FP8/INT8, $\approx 0{,}55$ para AWQ-4/Q4\_K\_M incluindo escalas):
-
-$$\text{VRAM}_{\text{pesos}}\;[\text{GB}] \approx N_p \cdot b$$
-
-e o *KV cache* (sem GQA ou com $n_{kv}$ cabeças de chave/valor, $N_l$ camadas, dimensão $d_h$, lote $B$, sequência $L$ e precisão $b_{kv}$ bytes) é dado por:
-
-$$\text{VRAM}_{\text{KV}}\;[\text{GB}] = \frac{2 \cdot N_l \cdot n_{kv} \cdot d_h \cdot B \cdot L \cdot b_{kv}}{10^9}$$
-
-**Servidores `/v1` compatíveis com OpenAI API:**
-
-- **Ollama:** ideal para prototipagem local, bancadas de laboratório e implantação simples em formato **GGUF** (CPU+GPU híbrido).
-- **vLLM:** ideal para produção em centros de controle/DMZ com múltiplos agentes concorrentes, pois usa *PagedAttention*, *continuous batching* e quantização **AWQ/FP8** em GPUs NVIDIA.
-
-**Segregação DMZ/Purdue:** agentes LLM residem na **Zona Nível 3.5 (IT/OT DMZ)** ou Nível 4 (Corporativo), recebendo espelhos unidirecionais (*data diodes* ou APIs *read-only*) da rede OT (Níveis 0–2). Qualquer recomendação de comando retorna apenas por portão **HITL** autenticado.
+Em português claro: esse pedacinho de código garante que, se a IA tentar mandar um método inventado (como *"chute_qualitativo"*) ou um número doido de tentativas (como `-10`), o porteiro barra na hora e devolve o recado para a IA corrigir.
 
 ---
 
-## 3. Diagrama em Blocos — Teoria Aplicada à Prática
+## 5. Onde essa IA mora: memória da placa de vídeo e segurança
+
+No setor elétrico, ninguém sai colando mapa da subestação e registro de falha em site aleatório na internet. Por isso, em muitos casos, a gente quer rodar o modelo **dentro de casa** (em um servidor local).
+
+### Entendendo a VRAM (a "bancada" da placa de vídeo)
+
+Para a IA trabalhar rápido, o modelo inteiro precisa morar na memória da placa de vídeo, chamada **VRAM**. Pense na VRAM como o tamanho de uma cozinha industrial:
+
+- Os **pesos do modelo** são as panelas e geladeiras que ficam lá o tempo todo. Quanto mais inteligente/grande é o modelo, mais espaço eles ocupam.
+- O **KV cache** (memória da conversa atual) são os pratos em cima do balcão enquanto os pedidos estão abertos. Quanto mais longa a conversa ou mais gente pedindo ao mesmo tempo, mais balcão ocupa.
+- A **folga operacional** (o *overhead*) é o corredor livre para ninguém tropeçar e derrubar a panela de sopa no chão.
+
+E o que é **quantização** (aquelas siglas estranhas como `FP16`, `FP8`, `GGUF`, `AWQ-4`)? É uma forma inteligente de **comprimir** os números do modelo para eles ocuparem menos espaço — parecido com guardar uma receita dizendo *"uma pitada"* em vez de *"0,004832 quilogramas"*. Perde-se um tiquinho minúsculo de precisão, mas o modelo passa a caber em um computador bem mais barato.
+
+### Ollama vs. vLLM: qual garçom escolher?
+
+Para conversar com o modelo local, usamos um servidor que funciona como o **garçom** entre os nossos programas Python e a placa de vídeo (geralmente usando um endereço padrão que termina em `/v1`):
+
+- **Ollama:** é o garçom amigável de café pequeno. Fácil de instalar, ótimo para estudar no notebook, testar ideias e rodar modelos no formato **GGUF**.
+- **vLLM:** é o garçom ninja de restaurante lotado. Dá um pouquinho mais de trabalho para configurar, mas atende vários agentes ao mesmo tempo sem embaralhar os pratos e aproveita muito melhor placas de vídeo grandes (usando quantização como **AWQ** e **FP8**).
+
+### Segregação IT/OT (o muro que protege a rede elétrica)
+
+Na engenharia elétrica, a gente separa o mundo do escritório (**IT**, onde ficam e-mail, planilhas e IA) do mundo da operação física (**OT**, onde ficam relés, sensores e disjuntores). Esse desenho em camadas costuma ser chamado de **modelo Purdue**.
+
+A regra é simples e não tem exceção: **a IA fica em uma sala intermediária (a DMZ)**, olhando apenas uma **cópia somente leitura** dos dados que vêm da subestação — como se estivesse atrás de um vidro à prova de balas. Ela pode analisar, avisar e sugerir um plano, mas **nunca** aperta o botão sozinha. Quem gira a chave é sempre um **ser humano responsável** (o famoso **portão HITL**, de *Human-in-the-Loop*).
+
+---
+
+## 6. Diagrama em Blocos — Tudo funcionando junto na prática
 
 ```mermaid
 flowchart LR
-    A["Dados OT / Normas\n(SCADA, GIS, PRODIST)"] -->|Espelhamento read-only\nData Diode| B["DMZ Nível 3.5\nOrquestrador LangGraph"]
-    B -->|Prompt + Contexto RAG| C["Servidor LLM Local /v1\n(Ollama ou vLLM)"]
-    C -->|JSON validado\nPydantic| D["Skills Determinísticas\n(pandapower / OpenDSS / PyPSA)"]
-    D -->|Resultados verificados\nV, I, ΔP, limites| E{"Portão HITL\nEngenheiro / Operador"}
-    E -->|Aprovado| F["Ação / Relatório Auditável\n(Trace Langfuse)"]
-    E -->|Rejeitado| B
+    A["Dados da Rede e Normas\n(só cópia para leitura)"] -->|Vidro de proteção\nDMZ| B["Coordenador\n(organiza os passos)"]
+    B -->|Faz a pergunta| C["Servidor LLM Local\n(Ollama ou vLLM)"]
+    C -->|Pedido conferido\npelo porteiro Pydantic| D["Calculadoras Python\n(fazem a conta de verdade)"]
+    D -->|Resultado exato\nsem chute| E{"Aprovação Humana\n(Portão HITL)"}
+    E -->|Sim, aprovado!| F["Ação / Relatório\ncom histórico salvo"]
+    E -->|Não, refaz!| B
 ```
 
-O diagrama evidencia que o servidor LLM **nunca** atua diretamente sobre relés ou disjuntores nem calcula fluxos de potência internamente: ele coordena chamadas JSON tipadas para *solvers* determinísticos e submete a síntese ao portão HITL.
+Repare na beleza da simplicidade: a IA lê e propõe, o Python calcula sem inventar número, e o ser humano tem sempre a palavra final antes de qualquer coisa virar ação no mundo real.
 
 ![Estimativa de VRAM para Inferência Local](../assets/images/fig-01-transformer-sep-pipeline.svg)
 
 ---
 
-## 4. Exemplos Práticos e Numéricos Resolvidos
+## 7. Dois exemplos práticos (só conta de padaria, prometo!)
 
-### Exemplo 0.1 (Aplicação Fundamental) — Dimensionamento de VRAM para Modelo 8B Local
+### Exemplo 0.1 (Bem direto) — O modelo de 8 bilhões cabe na minha placa de vídeo de 24 GB?
 
-**Enunciado:** Uma distribuidora deseja hospedar na DMZ (Nível 3.5) um modelo Transformer *decoder-only* de $N_p = 8\times 10^9$ parâmetros para triagem de alarmes em português, com $N_l = 32$ camadas, $n_{kv} = 8$ cabeças KV (arquitetura GQA), dimensão por cabeça $d_h = 128$, contexto máximo $L = 8\,192$ tokens, lote simultâneo $B = 4$ requisições e *KV cache* em FP16 ($b_{kv} = 2$ bytes). Compare o uso de VRAM dos pesos + *KV cache* em **FP16** ($b = 2{,}0$ B/parâm.) e em **AWQ-4** ($b = 0{,}56$ B/parâm.), considerando *overhead* fixo de ativações/CUDA de $2{,}0\text{ GB}$. Verifique se ambos cabem em uma única GPU de $24\text{ GB}$.
+**Situação:** Uma distribuidora comprou uma placa de vídeo com **24 GB de VRAM** e quer rodar um modelo local de **8 bilhões de parâmetros** para ajudar a resumir alarmes. Queremos comparar duas versões do mesmo modelo: a versão "gordinha" (sem compressão, onde cada parâmetro ocupa **2 bytes**) e a versão "comprimida" (onde cada parâmetro ocupa cerca de **0,56 byte**, como no formato AWQ-4). Para os dois casos, reserve **4,3 GB** para o balcão das conversas abertas e **2,0 GB** de corredor livre para o computador não engasgar.
 
-**Resolução passo a passo:**
+**Vamos fazer a conta devagar e entender o porquê:**
 
-1. **Cálculo do *KV cache* (independente da quantização dos pesos):**
+1. **Espaço fixo (conversa + folga):** independentemente da versão, precisamos de `4,3 + 2,0 = 6,3 GB`. Esse espaço é sagrado: se faltar, o programa trava com erro de falta de memória.
+2. **Versão "gordinha" (2 bytes por parâmetro):** como o modelo tem 8 bilhões de parâmetros, `8 × 2 = 16,0 GB` só para guardar o modelo. Somando com o espaço fixo: `16,0 + 6,3 = 22,3 GB`.
+   - *Cabe em 24 GB?* Cabe, mas fica com apenas `24,0 - 22,3 = 1,7 GB` de sobra. É igual entrar no elevador com a plaquinha piscando *"peso máximo!"* — funciona, mas não convida mais ninguém.
+3. **Versão comprimida (0,56 byte por parâmetro):** agora multiplicamos `8 × 0,56 = 4,48 GB` para guardar o modelo. Somando com o espaço fixo: `4,48 + 6,3 = 10,78 GB`.
+   - *Cabe em 24 GB?* Cabe com folga gigante: sobram `24,0 - 10,78 = 13,22 GB` livres!
 
-$$\text{VRAM}_{\text{KV}} = \frac{2 \times 32 \times 8 \times 128 \times 4 \times 8\,192 \times 2}{10^9}$$
-
-Numerador: $2 \times 32 = 64$; $64 \times 8 = 512$; $512 \times 128 = 65\,536$; $65\,536 \times 4 = 262\,144$; $262\,144 \times 8\,192 = 2\,147\,483\,648$; multiplicando por $2$ bytes: $4\,294\,967\,296\text{ B}$.
-
-$$\text{VRAM}_{\text{KV}} = \frac{4\,294\,967\,296}{10^9} = 4{,}29\text{ GB}$$
-
-*(Em $\text{GiB} = 2^{30}$ bytes, corresponde exatamente a $4{,}00\text{ GiB}$.)*
-
-2. **Cenário A — Pesos em FP16 ($b = 2{,}0$ B/parâm.):**
-
-$$\text{VRAM}_{\text{pesos, FP16}} = 8 \times 2{,}0 = 16{,}00\text{ GB}$$
-
-$$\text{VRAM}_{\text{total, FP16}} = 16{,}00 + 4{,}29 + 2{,}00 = 22{,}29\text{ GB}$$
-
-3. **Cenário B — Pesos em AWQ-4 ($b = 0{,}56$ B/parâm.):**
-
-$$\text{VRAM}_{\text{pesos, AWQ-4}} = 8 \times 0{,}56 = 4{,}48\text{ GB}$$
-
-$$\text{VRAM}_{\text{total, AWQ-4}} = 4{,}48 + 4{,}29 + 2{,}00 = 10{,}77\text{ GB}$$
-
-**Interpretação:** ambos cabem em uma GPU de $24\text{ GB}$, porém o cenário FP16 opera com apenas $1{,}71\text{ GB}$ de folga (risco de erro *Out-Of-Memory* em picos de contexto). O modelo AWQ-4 reduz a pegada para $10{,}77\text{ GB}$, liberando mais de $13\text{ GB}$ para aumentar o lote $B$ ou hospedar um segundo modelo de *embeddings* para RAG na mesma placa.
+**Conclusão prática:** a versão comprimida deixa você atender mais gente ao mesmo tempo e ainda ter espaço sobrando na mesma placa de vídeo para outras ferramentas de busca.
 
 ---
 
-### Exemplo 0.2 (Aplicação Realista / Projeto) — Orçamento de Latência de Atenção e Escolha de Servidor `/v1`
+### Exemplo 0.2 (Mais realista) — Quantos segundos eu vou esperar pela resposta?
 
-**Enunciado:** Em um centro de operação, um agente precisa gerar uma recomendação técnica de $O = 200$ tokens a partir de um *prompt* de contexto com $L_p = 4\,000$ tokens em um modelo denso de $N_p = 14\times 10^9$ parâmetros quantizado em **FP8** ($b = 1{,}0$ B/parâm.) servido em uma GPU com largura de banda de memória efetiva $BW = 900\text{ GB/s}$ (eficiência de $70\%$). Estime a taxa máxima teórica de geração (*decode*, *memory-bound*) para um único usuário ($B=1$) e para um lote $B=8$ em *vLLM* (com *continuous batching*), além do tempo total de geração de $O = 200$ tokens.
+**Situação:** Um modelo local tem **14 GB** de tamanho (já comprimido em formato FP8) e roda em uma placa de vídeo que consegue ler cerca de **630 GB por segundo** da própria memória na prática. Toda vez que o modelo escreve **uma nova palavra/pedacinho (token)**, a placa precisa dar uma "passada de olho" nos 14 GB do modelo. Se a resposta completa tiver **200 pedacinhos**, quanto tempo o operador vai esperar?
 
-**Resolução passo a passo:**
+**Vamos fazer a conta em palavras simples:**
 
-1. **Tamanho do modelo lido a cada passo de decodificação:**
+1. **Tempo para escrever 1 pedacinho:** se a placa lê 630 GB em 1 segundo, para ler 14 GB ela gasta `14 ÷ 630 ≈ 0,022 segundo` — ou seja, cerca de **22 milissegundos** (um piscar de olhos bem rápido).
+2. **Velocidade por segundo:** em 1 segundo (1.000 ms), cabem cerca de `1 ÷ 0,022 ≈ 45` pedacinhos de texto por segundo. Isso é bem mais rápido do que um ser humano consegue ler.
+3. **Tempo total para 200 pedacinhos:** basta multiplicar `200 × 0,022 = 4,4 segundos`.
 
-$$M_{\text{pesos}} = 14 \times 1{,}0 = 14{,}0\text{ GB}$$
-
-2. **Largura de banda efetiva da GPU:**
-
-$$BW_{\text{ef}} = 0{,}70 \times 900 = 630\text{ GB/s}$$
-
-3. **Tempo mínimo por passo de decodificação (leitura dos pesos para gerar 1 token por requisição no lote):**
-
-$$t_{\text{step}} \approx \frac{M_{\text{pesos}}}{BW_{\text{ef}}} = \frac{14{,}0}{630} = 0{,}02222\text{ s} = 22{,}2\text{ ms}$$
-
-4. **Vazão e latência para $B=1$ (usuário único):**
-   - Taxa individual: $\text{TPS}_1 = 1 / 0{,}02222 = 45{,}0\text{ tokens/s}$.
-   - Tempo de geração para $O = 200$ tokens (desprezando *prefill*): $T_{\text{gen},1} = 200 \times 0{,}02222 = 4{,}44\text{ s}$.
-
-5. **Vazão agregada para $B=8$ (com *continuous batching* no vLLM, supondo leve sobrecusto de $15\%$ pela leitura do *KV cache*):**
-
-$$t_{\text{step},8} \approx 1{,}15 \times 22{,}2 = 25{,}6\text{ ms}$$
-
-$$\text{TPS}_{\text{agregado},8} = \frac{8}{0{,}0256} \approx 312{,}5\text{ tokens/s}$$
-
-$$T_{\text{gen},8} = 200 \times 0{,}0256 = 5{,}12\text{ s}$$
-
-**Interpretação:** aumentar o atendimento concorrente em $8\times$ eleva a latência individual em apenas $15\%$ ($4{,}44\text{ s} \rightarrow 5{,}12\text{ s}$), enquanto multiplica a vazão global por quase $7\times$ ($45 \rightarrow 312{,}5\text{ tok/s}$). Isso justifica o uso de **vLLM** (sobre **Ollama**) quando múltiplos agentes de contingência, proteção e alarmes compartilham a mesma GPU na DMZ.
+**E se 8 engenheiros perguntarem ao mesmo tempo?** Usando um servidor preparado como o **vLLM**, a placa aproveita a mesma leitura dos 14 GB para avançar o texto das 8 pessoas quase de uma vez só. Mesmo com um pequeno atraso extra (digamos, uns 15% a mais pelo trabalho de organizar os 8 pedidos), cada resposta sai em torno de `4,4 × 1,15 ≈ 5,1 segundos` — e não em `8 × 4,4 = 35 segundos`! É por isso que, em equipe, o garçom ninja faz tanta diferença.
 
 ---
+
+## 8. Como dar "fatos reais" para a IA não chutar
 
 ![Acurácia Factual com Camada CIM/CGMES](../assets/images/fig-07-cim-layer-accuracy.svg)
 
-### Aprofundamento Metodológico e Perspectiva Sênior
+Pense em uma prova com consulta vs. sem consulta. Quando a gente pergunta algo sobre uma rede elétrica para uma LLM e só manda o nome dos equipamentos (tipo *"Usina Sol Nascente"*), ela pode cair na pegadinha de achar que é painel solar — mesmo que na vida real seja um gerador a diesel com um nome poético!
 
-Na engenharia de sistemas de potência, o erro mais caro ao adotar LLMs é confundir **fluência linguística** com **consistência física**. Como regra arquitetural madura (*solver-grounded design*), toda arquitetura SEP-GPT deve impor uma fronteira tripartida: (1) o LLM interpreta o pedido, decompõe sub-tarefas e redige a síntese; (2) a *skill* determinística em Python executa a física e devolve evidências numéricas estruturadas; e (3) um **portão de verificação determinístico** (regras fixas, não um segundo LLM) confronta cada número citado no texto final contra o JSON do *solver* antes da exibição ao engenheiro.
+### Novidades recentes da área (out–dez 2026), explicadas sem enrolação
 
-### Atualização de Fronteira (Out–Dez 2026)
-
-- **Camada semântica CIM/CGMES (`arXiv:2611.20026v1`, 15 nov 2026):** a arquitetura *CONDUCTOR* demonstrou que acoplar uma camada CIM compartilhada entre o agente LLM e os *solvers* eleva a acurácia factual de **55% para 97%** em 37 tarefas nas redes CIGRE MV e IEEE 30 barras, carregando modelos PEGASE de 9.241 barras em $\le 1\text{ s}$.
-- **Eficiência de *tool calls* (`arXiv:2611.12125v2`, 12 nov 2026):** o método *CARE-PO* (com afiliação da China Southern Power Grid) propõe otimização controlável do custo de chamadas externas a ferramentas em agentes LLM, reduzindo latência e consumo em *loops* longos.
+- **Dar um "cadastro oficial" para a IA ler (`arXiv:2611.20026v1`, 15 nov 2026):** no projeto *CONDUCTOR*, os pesquisadores ligaram o assistente diretamente a uma camada de dados oficial da rede (chamada **CIM/CGMES**). O resultado foi de cair o queixo: o índice de acertos de fatos da rede pulou de **55% (quase cara ou coroa!) para 97%**, mesmo em redes enormes com milhares de barras.
+- **Ensinar a IA a não gastar ferramenta à toa (`arXiv:2611.12125v2`, 12 nov 2026):** o método *CARE-PO* (com participação da China Southern Power Grid) ajuda o agente a escolher melhor *quando* chamar uma ferramenta externa, economizando tempo e processamento em vez de sair apertando todos os botões do painel sem necessidade.
 
 ### Laboratório Prático (Google Colab)
 
-Execute os experimentos de contratos `pydantic`, dimensionamento de VRAM e varredura paralela no notebook [lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb](../colab/lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb).
+Quer ver o porteiro `pydantic`, o cálculo de espaço de placa de vídeo e uma simulação elétrica simples rodando de verdade no navegador? Abra o notebook [lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb](../colab/lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb).
 
 ---
 
-## 5. Boas Práticas, Limitações e Armadilhas
+## 9. Cuidados importantes para não passar aperto
 
 {: .warning }
-> **Armadilha clássica:** permitir que o LLM execute aritmética crítica (como conversão de bases $\text{pu}$, impedâncias ou cálculo de queda de tensão) em texto livre. Sempre delegue qualquer cálculo numérico a uma *skill* Python determinística validada por `pydantic`.
+> **Nunca confie em conta de cabeça da IA:** se a resposta tiver um número importante (corrente, tensão, custo, ajuste de proteção), esse número **tem** que sair de um programa matemático confiável — nunca da imaginação do texto.
 
 {: .important }
-> **Segurança OT (Purdue):** nunca posicione chaves de API ou agentes com acesso de escrita na VLAN dos IEDs (Nível 1/2). Toda comunicação deve atravessar a DMZ (Nível 3.5) com logs imutáveis no `langfuse`.
+> **Mantenha o vidro de proteção ligado:** inteligência artificial nenhuma deve ficar na mesma rede interna dos equipamentos físicos da subestação. Separação de rede e aprovação humana não são "frescura": são cinto de segurança.
 
 ---
 
-## 6. Exercícios Propostos
+## 10. Exercícios tranquilos para fixar a ideia
 
-1. **(Conceitual)** Explique por que a atenção causal escalada divide o produto $\mathbf{Q}\mathbf{K}^\top$ por $\sqrt{d_k}$ e qual seria o efeito numérico nos gradientes durante o treinamento se essa normalização fosse omitida.
-2. **(Cálculo)** Um modelo de $32\text{B}$ parâmetros possui $N_l = 64$, $n_{kv} = 8$, $d_h = 128$ e contexto $L = 16\,384$ com $B = 2$ requisições e *KV cache* FP16. Calcule a VRAM total exigida em AWQ-4 ($b = 0{,}56$ B/parâm.) e FP8 ($b = 1{,}0$ B/parâm.), considerando *overhead* de $3\text{ GB}$, e determine o número mínimo de GPUs de $24\text{ GB}$ necessário em cada caso.
-3. **(Projeto / Multi-Agente)** Escreva um esquema `pydantic` completo para uma *skill* de cálculo de curto-circuito trifásico que rejeite tensões nominais negativas, potências de base nulas e ângulos de fase fora do intervalo $[-180^\circ, 180^\circ]$, incluindo um campo de auditoria `operator_approved: bool` para o portão HITL.
+1. **(Conversa de café)** Com suas próprias palavras, explique a diferença entre pedir para uma LLM *"escrever um resumo de um relatório de falta"* e pedir para ela *"calcular se o transformador vai aguentar o curto-circuito"*. Em qual das duas ela é craque e em qual ela precisa de ajuda?
+2. **(Conta de padaria)** Um computador tem uma placa de vídeo de **16 GB de VRAM**. Você quer testar um modelo de **7 bilhões de parâmetros** comprimido (cerca de **0,6 byte por parâmetro**), reservando **3 GB** para as conversas abertas e **2 GB** de folga. Esse modelo cabe na placa? Quanto espaço sobra (ou falta)?
+3. **(Mão na massa de imaginação)** Pense em uma tarefa do seu dia a dia (pode ser no setor elétrico ou até organizar as compras do mês). Se você montasse uma equipe com *uma IA para conversar*, *um porteiro para barrar pedidos absurdos* e *uma calculadora Python*, qual seria o papel de cada um?
