@@ -70,8 +70,8 @@ Em vez de tratar modelos de linguagem (LLMs) como substitutos de *solvers* numé
 
 Todos os notebooks abaixo residem em `colab/` e rodam integralmente no Google Colab **sem necessidade de chaves de API externas**:
 
-- `colab/lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb` — Contratos `pydantic`, VRAM LLM local, $\mathbf{Y}_{bus}$, FDLF vs. NR e varredura paralela *N*−1.
-- `colab/lab02_cap01_cap04_hidrotermica_ev_datacenter.ipynb` — Despacho hidrotérmico (LP/CMO), VPL, Tarifa Verde vs. Azul e *peak shaving* V1G.
-- `colab/lab03_cap06_cap08_dlr_rocof_protecao.ipynb` — SIL/flecha/DLR, RoCoF sob baixa inércia, amortecimento modal e coordenação IEC 60255/CTI.
-- `colab/lab04_cap09_cap13_wls_alarm_flood_comtrade.ipynb` — Estimação WLS ($\chi^2$), erro angular PTP, sanitizador anti-*prompt injection* e localização de falta COMTRADE.
-- `colab/lab05_cap14_cap16_dga_perdas_resiliencia.ipynb` — Triângulo de Duval (DGA), MTBF/MTTR/DEC/FEC, Buller-Woodrow/PNT e resiliência trapezoide + *golden cases*.
+- [`colab/lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb`](https://colab.research.google.com/github/valerio-unifei/SEP-GPT/blob/main/colab/lab01_cap00_cap05_pydantic_ybus_nr_n1.ipynb) — Contratos `pydantic`, VRAM LLM local, $\mathbf{Y}_{bus}$, FDLF vs. NR e varredura paralela *N*−1.
+- [`colab/lab02_cap01_cap04_hidrotermica_ev_datacenter.ipynb`](https://colab.research.google.com/github/valerio-unifei/SEP-GPT/blob/main/colab/lab02_cap01_cap04_hidrotermica_ev_datacenter.ipynb) — Despacho hidrotérmico (LP/CMO), VPL, Tarifa Verde vs. Azul e *peak shaving* V1G.
+- [`colab/lab03_cap06_cap08_dlr_rocof_protecao.ipynb`](https://colab.research.google.com/github/valerio-unifei/SEP-GPT/blob/main/colab/lab03_cap06_cap08_dlr_rocof_protecao.ipynb) — SIL/flecha/DLR, RoCoF sob baixa inércia, amortecimento modal e coordenação IEC 60255/CTI.
+- [`colab/lab04_cap09_cap13_wls_alarm_flood_comtrade.ipynb`](https://colab.research.google.com/github/valerio-unifei/SEP-GPT/blob/main/colab/lab04_cap09_cap13_wls_alarm_flood_comtrade.ipynb) — Estimação WLS ($\chi^2$), erro angular PTP, sanitizador anti-*prompt injection* e localização de falta COMTRADE.
+- [`colab/lab05_cap14_cap16_dga_perdas_resiliencia.ipynb`](https://colab.research.google.com/github/valerio-unifei/SEP-GPT/blob/main/colab/lab05_cap14_cap16_dga_perdas_resiliencia.ipynb) — Triângulo de Duval (DGA), MTBF/MTTR/DEC/FEC, Buller-Woodrow/PNT e resiliência trapezoide + *golden cases*.
